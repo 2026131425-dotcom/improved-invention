@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>대학생 저축 목표 관리 서비스 | Savings Flow</title>
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="대학생들을 위한 맞춤형 저축 목표 및 자금 관리 서비스. 저축 목표 설정, 달성률 실시간 모니터링 및 저축 시뮬레이션을 한눈에 확인하세요.">
+    <meta name="author" content="Savings Flow">
+    <!-- PWA & Mobile Web App Meta Tags -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#090d16">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Savings Flow">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Canvas Confetti CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Background glowing orbs for Glassmorphism visual depth -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="app-container">
+        <!-- Header Section -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i data-lucide="piggy-bank"></i>
+                </div>
+                <div>
+                    <h1>Savings Flow</h1>
+                    <p class="subtitle">대학생 맞춤형 저축 계획 관리 서비스</p>
+                </div>
+            </div>
+            <div class="user-profile" id="userProfileBtn" title="프로필 설정 변경" style="cursor: pointer;">
+                <div class="profile-info">
+                    <span class="user-dept" id="displayDept">대학생</span>
+                    <span class="user-name"><span id="displayName">사용자</span> 님</span>
+                </div>
+                <div class="profile-avatar" id="displayAvatar">U</div>
+                <div class="profile-settings-icon" style="margin-left: 8px; display: flex; align-items: center; opacity: 0.6;">
+                    <i data-lucide="settings" style="width: 14px; height: 14px;"></i>
+                </div>
+            </div>
+        </header>
+
+        <!-- Brief Global Status Bar -->
+        <section class="global-stats-bar" id="globalStatsBar">
+            <div class="stat-card">
+                <div class="stat-icon purple"><i data-lucide="briefcase"></i></div>
+                <div class="stat-details">
+                    <span class="stat-label">진행 중인 목표</span>
+                    <span class="stat-value" id="totalGoalsCount">0개</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green"><i data-lucide="coins"></i></div>
+                <div class="stat-details">
+                    <span class="stat-label">총 저축액</span>
+                    <span class="stat-value" id="totalSavedAmount">0원</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon blue"><i data-lucide="trending-up"></i></div>
+                <div class="stat-details">
+                    <span class="stat-label">평균 달성률</span>
+                    <span class="stat-value" id="averageProgress">0%</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Dashboard Content Grid -->
+        <main class="dashboard-grid">
+            <!-- Left Side: Add Goal & Goal List -->
+            <div class="dashboard-sidebar">
+                <!-- Goal Input Section -->
+                <section class="glass-card new-goal-section">
+                    <div class="card-header">
+                        <i data-lucide="plus-circle" class="header-icon"></i>
+                        <h2>새 저축 목표 설정</h2>
+                    </div>
+                    <form id="goalForm" class="goal-form">
+                        <div class="input-group">
+                            <label for="goalTitle">목표 이름</label>
+                            <input type="text" id="goalTitle" placeholder="예: 유럽 여행 자금 ✈️, 아이패드 구매 💻" required>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="input-group">
+                                <label for="category">카테고리</label>
+                                <select id="category">
+                                    <option value="travel">✈️ 여행/레저</option>
+                                    <option value="tech">💻 IT/전자기기</option>
+                                    <option value="tuition">🎓 등록금/학업</option>
+                                    <option value="living">🍔 생활비/비상금</option>
+                                    <option value="shopping">🛒 쇼핑/뷰티</option>
+                                    <option value="etc">📂 기타</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="targetAmount">목표 금액 (원)</label>
+                            <div class="amount-input-wrapper">
+                                <input type="number" id="targetAmount" placeholder="예: 1000000" min="1000" step="1000" required>
+                                <span class="currency-unit">원</span>
+                            </div>
+                            <span class="input-helper" id="targetHelper">0원</span>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="input-group">
+                                <label for="currentAmount">현재 보유 금액 (원)</label>
+                                <div class="amount-input-wrapper">
+                                    <input type="number" id="currentAmount" placeholder="예: 400000" min="0" step="1000" value="0" required>
+                                    <span class="currency-unit">원</span>
+                                </div>
+                                <span class="input-helper" id="currentHelper">0원</span>
+                            </div>
+                            <div class="input-group">
+                                <label for="monthlySavings">월 예정 저축액 (원)</label>
+                                <div class="amount-input-wrapper">
+                                    <input type="number" id="monthlySavings" placeholder="예: 200000" min="0" step="1000" required>
+                                    <span class="currency-unit">원</span>
+                                </div>
+                                <span class="input-helper" id="monthlyHelper">0원</span>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" id="saveGoalBtn">
+                            <i data-lucide="check"></i> 목표 추가하기
+                        </button>
+                    </form>
+                </section>
+
+                <!-- Saved Goals List Container -->
+                <section class="glass-card goals-list-section">
+                    <div class="card-header">
+                        <i data-lucide="list-todo" class="header-icon"></i>
+                        <h2>나의 저축 목표 리스트</h2>
+                    </div>
+                    <div class="goals-container" id="goalsContainer">
+                        <!-- Dynamic content loaded from localStorage by app.js -->
+                        <div class="empty-state">
+                            <i data-lucide="piggy-bank" class="empty-icon"></i>
+                            <p>등록된 저축 목표가 없습니다.<br>상단의 폼을 작성하여 목표를 세워보세요!</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Right Side: Active Goal Detail & Analysis -->
+            <div class="dashboard-main">
+                <!-- Goal Detailed Report (dynamic card) -->
+                <section class="glass-card detail-analysis-section" id="detailSection">
+                    <div class="detail-placeholder">
+                        <i data-lucide="bar-chart-3" class="big-icon"></i>
+                        <h3>저축 목표 상세 분석</h3>
+                        <p>목표 리스트에서 원하는 항목을 클릭하면 상세 진행 상황 및 미래 예측 계산기가 활성화됩니다.</p>
+                    </div>
+
+                    <!-- Hidden by default, shown when a goal is selected -->
+                    <div class="detail-content hidden" id="detailContent">
+                        <div class="detail-header">
+                            <div class="title-wrap">
+                                <span class="category-badge" id="detailCategoryBadge">✈️ 여행</span>
+                                <h2 id="detailGoalTitle">유럽 여행 자금 ✈️</h2>
+                            </div>
+                            <div class="action-buttons">
+                                <button class="btn btn-icon-only btn-danger" id="deleteGoalBtn" title="목표 삭제">
+                                    <i data-lucide="trash-2"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="detail-grid">
+                            <!-- Progress Circular Chart -->
+                            <div class="progress-radial-container">
+                                <div class="circular-progress">
+                                    <svg class="progress-ring" width="200" height="200">
+                                        <circle class="progress-ring__circle-bg" stroke="rgba(255,255,255,0.05)" stroke-width="16" fill="transparent" r="82" cx="100" cy="100"/>
+                                        <circle class="progress-ring__circle" id="detailProgressCircle" stroke="url(#progressGradient)" stroke-width="16" fill="transparent" r="82" cx="100" cy="100" stroke-linecap="round"/>
+                                        <!-- Gradient definition inside svg -->
+                                        <defs>
+                                            <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                                <stop offset="0%" stop-color="#818cf8" />
+                                                <stop offset="100%" stop-color="#34d399" />
+                                            </linearGradient>
+                                        </defs>
+                                    </svg>
+                                    <div class="progress-text-wrap">
+                                        <span class="progress-percent" id="detailProgressPercent">0%</span>
+                                        <span class="progress-label">달성 완료</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Calculations & Projections -->
+                            <div class="projections-container">
+                                <h3>목표 달성 시뮬레이터</h3>
+                                <div class="projection-row">
+                                    <div class="proj-item">
+                                        <span class="proj-label">목표 금액</span>
+                                        <span class="proj-val highlight-blue" id="detailTargetAmount">0원</span>
+                                    </div>
+                                    <div class="proj-item">
+                                        <span class="proj-label">현재 저축액</span>
+                                        <span class="proj-val highlight-green" id="detailCurrentAmount">0원</span>
+                                    </div>
+                                </div>
+
+                                <div class="projection-row">
+                                    <div class="proj-item">
+                                        <span class="proj-label">월 계획 저축액</span>
+                                        <span class="proj-val" id="detailMonthlySavings">0원</span>
+                                    </div>
+                                    <div class="proj-item">
+                                        <span class="proj-label">남은 필요한 금액</span>
+                                        <span class="proj-val highlight-rose" id="detailRemainingAmount">0원</span>
+                                    </div>
+                                </div>
+
+                                <!-- Key Calculator Output -->
+                                <div class="simulation-alert-card" id="simulatorResultCard">
+                                    <div class="alert-icon">
+                                        <i data-lucide="sparkles"></i>
+                                    </div>
+                                    <div class="alert-text">
+                                        <p class="forecast-headline" id="forecastHeadline">매월 꾸준히 모으면...</p>
+                                        <p class="forecast-sub" id="forecastDateEstimate">목표 달성 예상 시기: -</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Mini savings logger -->
+                        <div class="quick-deposit-section">
+                            <h3><i data-lucide="piggy-bank"></i> 저축 추가 및 기록하기</h3>
+                            <div class="deposit-controls">
+                                <button class="btn btn-outline quick-add-btn" data-amount="10000">+ 1만 원</button>
+                                <button class="btn btn-outline quick-add-btn" data-amount="50000">+ 5만 원</button>
+                                <button class="btn btn-outline quick-add-btn" data-amount="100000">+ 10만 원</button>
+                                <div class="custom-deposit-wrapper">
+                                    <input type="number" id="customDepositAmount" placeholder="직접 입력 (원)" min="1000" step="1000">
+                                    <input type="text" id="customDepositNote" placeholder="메모 (예: 알바비 입금)" maxlength="20">
+                                    <button class="btn btn-secondary" id="customDepositBtn">입금</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Savings History Log -->
+                        <div class="history-log-section">
+                            <h3><i data-lucide="history"></i> 저축 히스토리</h3>
+                            <div class="history-list" id="historyList">
+                                <!-- Dynamic entries -->
+                                <div class="history-empty">아직 추가된 저축 내역이 없습니다.</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- University Student Financial Tips -->
+                <section class="glass-card financial-tips-section">
+                    <div class="card-header">
+                        <i data-lucide="lightbulb" class="header-icon yellow"></i>
+                        <h2>대학생을 위한 스마트 저축 꿀팁 💡</h2>
+                    </div>
+                    <div class="tips-grid">
+                        <div class="tip-card">
+                            <div class="tip-card-header">
+                                <span class="tip-badge">꿀팁 01</span>
+                                <h4>선저축 후지출 습관</h4>
+                            </div>
+                            <p>용돈이나 알바비를 받으면 고정 금액(예: 30~50%)을 주택청약이나 적금 통장으로 자동이체한 뒤, 남은 금액으로 한 달을 설계하는 습관이 중요합니다.</p>
+                        </div>
+                        <div class="tip-card">
+                            <div class="tip-card-header">
+                                <span class="tip-badge">꿀팁 02</span>
+                                <h4>통장 쪼개기 실천</h4>
+                            </div>
+                            <p>수입 통장, 소비 통장(체크카드), 저축 통장, 그리고 소액의 비상금 통장(CMA 등)으로 용도에 맞춰 4개로 통장을 분리하여 관리해 보세요.</p>
+                        </div>
+                        <div class="tip-card">
+                            <div class="tip-card-header">
+                                <span class="tip-badge">꿀팁 03</span>
+                                <h4>청년 우대형 금융 상품</h4>
+                            </div>
+                            <p>정부와 은행에서 제공하는 청년 맞춤 적금(청년도약계좌, 청년 주택드림 청약통장 등)은 일반 상품보다 금리가 높고 비과세 혜택이 있으니 꼭 확인하세요.</p>
+                        </div>
+                        <div class="tip-card">
+                            <div class="tip-card-header">
+                                <span class="tip-badge">꿀팁 04</span>
+                                <h4>무지출 데이 챌린지</h4>
+                            </div>
+                            <p>일주일에 단 하루라도 지출을 0원으로 만드는 '무지출 데이'를 도전해 보세요. 기프티콘 사용, 학교 학식 활용 등으로 소소하지만 큰 돈을 절약할 수 있습니다.</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+        
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>© 2026 Savings Flow. All rights reserved.</p>
+            <p class="footer-note" style="color: var(--text-muted); font-size: 0.85rem; margin-top: 4px;">대학생 맞춤형 저축 계획 관리 서비스</p>
+        </footer>
+    </div>
+
+    <!-- Profile Edit Modal -->
+    <div id="profileModal" class="modal hidden">
+        <div class="modal-overlay" id="profileModalOverlay"></div>
+        <div class="modal-content glass-card">
+            <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--card-border); padding-bottom: 12px;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <i data-lucide="user-cog" style="color: var(--primary); width: 20px; height: 20px;"></i>
+                    <h2 style="font-size: 1.25rem;">프로필 설정</h2>
+                </div>
+                <button class="btn-close" id="closeProfileModal" title="닫기" style="background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; line-height: 1;">&times;</button>
+            </div>
+            <div class="modal-body" style="display: flex; flex-direction: column; gap: 16px;">
+                <div class="input-group">
+                    <label for="editDept" style="display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px;">소속 (학과 또는 단체)</label>
+                    <input type="text" id="editDept" placeholder="예: 경영학과, 직장인" maxlength="20" style="width: 100%; padding: 10px 14px; background: rgba(255,255,255,0.05); border: 1px solid var(--card-border); border-radius: 8px; color: var(--text-main); font-family: var(--font-ko); outline: none;">
+                </div>
+                <div class="input-group">
+                    <label for="editName" style="display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px;">이름</label>
+                    <input type="text" id="editName" placeholder="예: 홍길동" maxlength="10" style="width: 100%; padding: 10px 14px; background: rgba(255,255,255,0.05); border: 1px solid var(--card-border); border-radius: 8px; color: var(--text-main); font-family: var(--font-ko); outline: none;">
+                </div>
+                <div class="input-group">
+                    <label for="editAvatar" style="display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px;">아바타 이니셜 (1-2자)</label>
+                    <input type="text" id="editAvatar" placeholder="예: GD" maxlength="2" style="width: 100%; padding: 10px 14px; background: rgba(255,255,255,0.05); border: 1px solid var(--card-border); border-radius: 8px; color: var(--text-main); font-family: var(--font-ko); outline: none;">
+                </div>
+                <button class="btn btn-primary" id="saveProfileBtn" style="margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 12px; background: var(--primary); border: none; border-radius: 8px; color: white; font-weight: 500; cursor: pointer; transition: var(--transition-smooth);">
+                    <i data-lucide="save" style="width: 16px; height: 16px;"></i> 저장하기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
